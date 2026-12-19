@@ -1,0 +1,35 @@
+{
+    "name": "vnrlabs/user-management",
+    "description": "Local account and credential management for Laravel.",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "illuminate/auth": "^13.0",
+        "illuminate/database": "^13.0",
+        "illuminate/hashing": "^13.0",
+        "illuminate/support": "^13.0",
+        "illuminate/validation": "^13.0",
+        "php": "~8.5.0",
+        "vnrlabs/platform-audit-laravel": "^1.0",
+        "vnrlabs/platform-contracts": "^1.0",
+        "vnrlabs/platform-hook-contracts": "^1.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^12.5.12"
+    },
+    "autoload": {
+        "psr-4": {
+            "VnrLabs\\Beehive\\UserManagement\\": "src/"
+        }
+    },
+    "scripts": {
+        "test": "sh tests/install-host.sh"
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "VnrLabs\\Beehive\\UserManagement\\UserManagementServiceProvider"
+            ]
+        }
+    }
+}

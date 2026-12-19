@@ -4,7 +4,7 @@ Install `vnrlabs/user-management` in a Laravel 13 host on PHP 8.5. Laravel disco
 
 The runtime includes the Laravel audit helper and shared contracts. Installation requires no concrete recorder. The host chooses its recorder for administrative operations.
 
-Run `composer validate --strict --no-check-lock` and `composer test` from this directory. The tests install a clean Laravel fixture host.
+Run `composer validate --strict --no-check-lock` and `composer --working-dir=tests/ci test` from this directory. The tests install a clean Laravel fixture host.
 
 For a fresh database without a `users` table, publish with `php artisan vendor:publish --tag=user-management-migrations` and run `php artisan migrate`. The migration creates the default schema and rejects an existing table. To adopt existing accounts, set `user-management.schema.managed_by` to `host`, keep the host table and migrate it explicitly to the required account columns, nullable unique identifiers, and soft-delete state. Select a compatible model with `user-management.model`. It must be an Eloquent authenticatable model with SoftDeletes. Extend `LocalUser` to reuse casts and hidden fields. Alternate key types use a host-owned compatible schema. Package migration and rollback are no-ops in host mode. Run `php artisan user-management:schema:validate` after configuring the selected model and applying its migrations, before enabling protected services. Resolve the reported mismatches in host migrations and re-run validation.
 
@@ -25,9 +25,13 @@ Administrative writes require a compatible recorder on the caller's transaction 
 ## Host integration and verification
 
 - Configure a matching Laravel auth provider and the intended guard. A host model may extend `LocalUser` to add its own role or token traits. User Management neither installs those packages nor manages their grants or credentials.
-- Use the [approved permission list](../../BRD/19-user-management.md#approved-permissions-and-authorization-brd-19-d09) to grant operations explicitly. Use the model policy and `UserQueryScope` together for tenant isolation.
+- Use the [approved permission list] to grant operations explicitly. Use the model policy and `UserQueryScope` together for tenant isolation.
 - Use `UserService` for create, partial update, list/get, activate/deactivate, delete/restore, and email/mobile verification. Profile updates clear a verification timestamp when its normalized identifier changes. Soft-delete reserves identifiers and preserves credentials. Restore leaves the account inactive.
 - Bind a compatible `AuditRecorder` for mutations. The package attributes entries to `vnrlabs/user-management`. A host may bind a trusted per-operation `AuditContext` for actor/effective actor, request, correlation, operation and tenant attribution. Hooks receive safe masked field changes and lifecycle events carry the account ID, operation ID, action and safe facts. Use host listeners for notifications and session or token consequences.
 - Read `AccountFacts` from a freshly resolved trusted model to supply current facts to the host's chosen restriction evaluator. Temporary deadlines are stored and interpreted in UTC. Authentication, restriction decisions, HTTP rendering and public recovery workflows belong to the composed host or separately reviewed packages.
 
 The [standalone install test](tests/InstallationTest.php) checks the dependency boundary. The [creation](tests/UserCreationTest.php), [scope](tests/UserReadTest.php), [journal](tests/UserJournalTest.php), and [temporary credential](tests/TemporaryPasswordTest.php) tests cover protected calls, safe payloads, transaction rollback and notification order using a neutral recorder and native Laravel.
+
+## Standalone CI
+
+Run `composer --working-dir=tests/ci test` with PHP 8.5, Git and Composer. The test fixture fetches the pinned standalone dependencies into a temporary directory. Development aliases exist only in the clean consumer fixture. See [migration provenance](MIGRATION_PROVENANCE.md) for the original source revision.

@@ -4,7 +4,7 @@ Install `vnrlabs/user-management` in a Laravel 13 host on PHP 8.5. Laravel disco
 
 The runtime includes the Laravel audit helper and shared contracts. Installation requires no concrete recorder. The host chooses its recorder for administrative operations.
 
-Run `composer validate --strict --no-check-lock` and `composer --working-dir=tests/ci test` from this directory. The tests install a clean Laravel fixture host.
+Run `composer validate --strict --no-check-lock` and `composer test` from this directory. The tests install a clean Laravel fixture host.
 
 For a fresh database without a `users` table, publish with `php artisan vendor:publish --tag=user-management-migrations` and run `php artisan migrate`. The migration creates the default schema and rejects an existing table. To adopt existing accounts, set `user-management.schema.managed_by` to `host`, keep the host table and migrate it explicitly to the required account columns, nullable unique identifiers, and soft-delete state. Select a compatible model with `user-management.model`. It must be an Eloquent authenticatable model with SoftDeletes. Extend `LocalUser` to reuse casts and hidden fields. Alternate key types use a host-owned compatible schema. Package migration and rollback are no-ops in host mode. Run `php artisan user-management:schema:validate` after configuring the selected model and applying its migrations, before enabling protected services. Resolve the reported mismatches in host migrations and re-run validation.
 
@@ -34,4 +34,4 @@ The [standalone install test](tests/InstallationTest.php) checks the dependency 
 
 ## Standalone CI
 
-Run `composer --working-dir=tests/ci test` with PHP 8.5, Git and Composer. The test fixture fetches the pinned standalone dependencies into a temporary directory. Development aliases exist only in the clean consumer fixture. See [migration provenance](MIGRATION_PROVENANCE.md) for the original source revision.
+Run `composer test` with PHP 8.5 and Composer. The fixture installs User Management from the checkout and resolves its dependencies from default Packagist. See [migration provenance](MIGRATION_PROVENANCE.md) for the original source revision.
